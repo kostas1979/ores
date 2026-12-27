@@ -54,8 +54,15 @@ dialog form{display:grid;gap:14px;margin-top:14px}
 .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--ink)}.ck input{width:24px;min-height:24px;height:24px;margin:0;accent-color:var(--acc)}
 .calc{background:var(--soft);border-radius:12px;padding:12px 14px}.calc hr{border:0;border-top:1px solid var(--line);margin:6px 0}
 #sbar{position:sticky;bottom:10px;margin-top:16px;background:var(--card);border:2px solid var(--acc);border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 4px 18px rgba(21,48,58,.25);display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;z-index:2}#sbar .pri{flex:none}
-#code{font-size:26px;font-weight:700;letter-spacing:.08em;text-align:center}
 .big{font-size:30px;font-weight:800;letter-spacing:.05em;text-align:center;margin:14px 0;user-select:all}
+#today{width:100%;min-height:64px;border-radius:18px;font-size:18px;margin-top:14px;text-align:left;padding:12px 18px}
+#today.done{background:var(--card);color:var(--ink);border:2px solid var(--acc)}#today small{display:block;font-weight:400;font-size:14px}
+.br{border-bottom:1px solid var(--line);padding:6px 0 10px}.br .two{padding-left:34px}
+details.card summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;min-height:44px;list-style:none}details.card summary::-webkit-details-marker{display:none}
+.meter{height:8px;border-radius:4px;background:var(--acc);margin:2px 0 8px}
+.help h3{font-size:17px;margin:18px 0 6px}.help ol,.help ul{margin:0;padding-left:22px}.help li{padding:3px 0}
+.pw{display:flex;gap:6px;align-items:end}.pw label{flex:1}.pw button{padding:0 12px;border-radius:12px;font-size:14px;background:var(--as);min-height:46px}
+.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 @media(max-width:380px){.tm button{padding:0 7px}.cal{gap:4px;padding:8px 6px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -63,15 +70,16 @@ dialog form{display:grid;gap:14px;margin-top:14px}
 <body>
 <div id="app">
 <main id="login" hidden>
-<div class="card"><h1>Ώρες και υπερωρίες</h1><p class="mut" style="margin-top:6px">Βάλε τον κωδικό σου για να δεις τις ώρες σου.</p>
-<form id="lf" style="display:grid;gap:12px;margin-top:16px"><label>Κωδικός<input id="code" inputmode="numeric" autocomplete="off" maxlength="16" required></label><button class="pri" id="go">Είσοδος</button></form><p class="msg" id="lm" role="alert"></p><button id="askb" hidden>Άλλαξα κινητό, ζητάω νέο κωδικό</button><p class="sm mut" id="lh" style="margin-top:12px">Ο κωδικός κλειδώνει σε αυτή τη συσκευή. Σε άλλη δεν ανοίγει.</p></div>
+<div class="card"><h1>Ώρες και υπερωρίες</h1><p class="mut" style="margin-top:6px">Μπες για να δεις τις ώρες σου.</p>
+<form id="lf" style="display:grid;gap:12px;margin-top:16px"><label>Username<input id="user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" required></label><div class="pw"><label>Κωδικός<input id="code" type="password" autocomplete="current-password" maxlength="64" required></label><button type="button" data-eye="code">Δείξε</button></div><button class="pri" id="go">Είσοδος</button></form><p class="msg" id="lm" role="alert"></p><button id="askb" hidden>Άλλαξα κινητό, ζητάω νέο κωδικό</button><p class="sm mut" id="lh" style="margin-top:12px">Ο λογαριασμός κλειδώνει σε αυτή τη συσκευή. Σε άλλη δεν ανοίγει.</p><p style="margin-top:12px"><button data-help="1">Οδηγίες</button></p></div>
 </main>
 <main id="home" hidden>
 <div class="bar"><div><p class="sm mut" id="sub"></p><h1 id="ttl"></h1></div><button id="out">Έξοδος</button></div>
-<div class="tabs" id="tabs"><button data-t="crew">Συνεργείο</button><button data-t="set">Άτομα και τιμές</button></div>
+<div class="tabs" id="tabs"><button data-t="crew">Συνεργείο</button><button data-t="proj">Έργα</button><button data-t="set">Άτομα</button></div>
 <p class="msg" id="hm" role="alert" hidden></p>
 <div id="view"></div>
 <div id="sbar" hidden><span id="sbt" role="status"></span><button class="pri" id="sall">Αποθήκευση</button></div>
+<div class="foot"><button data-help="1">Οδηγίες</button><button id="cpw">Αλλαγή κωδικού</button></div>
 </main>
 </div>
 <dialog id="dlg" aria-labelledby="dt">
@@ -90,7 +98,19 @@ dialog form{display:grid;gap:14px;margin-top:14px}
 <div class="bar"><button type="button" class="red" id="dd">Διαγραφή</button><button class="pri" id="sv" style="flex:1">Αποθήκευση</button></div>
 </form>
 </dialog>
-<dialog id="cd"><h2>Κωδικός για <span id="cn"></span></h2><p class="big" id="cv"></p><p>Στείλ' τον μόνο σε αυτόν, να τον βάλει αμέσως στο κινητό του. Κλειδώνει στην πρώτη συσκευή και δεν θα ξαναφανεί.</p><div class="acts"><button class="pri" id="cc">Αντιγραφή</button><button id="ck">Κλείσιμο</button></div></dialog>
+<dialog id="bd"><div class="bar"><h2>Καταχώρηση σε πολλούς</h2><button id="bx" type="button">Κλείσιμο</button></div>
+<div class="nav" style="margin:14px 0 4px"><button id="bp" type="button" aria-label="Προηγούμενη μέρα">‹</button><h2 id="bdt" style="font-size:18px;text-align:center"></h2><button id="bn" type="button" aria-label="Επόμενη μέρα">›</button></div>
+<form id="bf"><div class="two"><label>Έναρξη<input id="bs" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="0730"></label><label>Λήξη<input id="be" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="1530"></label></div>
+<label class="ck"><input type="checkbox" id="bof">Εκτός έδρας</label>
+<label>Έργο<select id="bps"></select></label><label id="bow">Όνομα έργου<input id="bpr" maxlength="60" autocomplete="off"></label>
+<label>Περίληψη εργασίας<textarea id="bnt" rows="2" maxlength="300"></textarea></label>
+<div><div class="bar"><h2>Ποιοι ήταν</h2><button type="button" id="ball">Όλοι</button></div><div id="bl"></div></div>
+<p class="msg" id="bm" role="alert"></p><button class="pri" id="bsv">Αποθήκευση</button></form></dialog>
+<dialog id="imd"><div class="bar"><h2>Εισαγωγή από Excel</h2><button id="imx" type="button">Κλείσιμο</button></div>
+<p class="sm mut" style="margin:10px 0">Διάλεξε το Excel που βγάζει το «Ημερολόγιο Εργασίας», μήνα ή ολόκληρο έτος.</p><input type="file" id="imf" accept=".xlsx" aria-label="Αρχείο Excel"><div id="imv"></div><p class="msg" id="imm" role="alert"></p><button class="pri" id="ims" style="width:100%" hidden>Πέρασέ τες</button></dialog>
+<dialog id="pd"><h2 id="pt"></h2><p class="sm mut" id="pi" style="margin-top:6px"></p><form id="pf"><input id="pu" autocomplete="username" hidden><label id="pol"><span id="pon"></span><input id="po" type="password" autocomplete="current-password" maxlength="64"></label><label>Νέος κωδικός<input id="pn" type="password" autocomplete="new-password" maxlength="64"></label><label>Ξανά ο νέος κωδικός<input id="pn2" type="password" autocomplete="new-password" maxlength="64"></label><button type="button" data-eye="po pn pn2">Δείξε</button><p class="msg" id="pm" role="alert"></p><div class="bar"><button type="button" id="px"></button><button class="pri" id="ps" style="flex:1">Αποθήκευση</button></div></form></dialog>
+<dialog id="hd"><div class="bar"><h2>Οδηγίες</h2><button id="hx" type="button">Κλείσιμο</button></div><div class="help" id="hv"></div></dialog>
+<dialog id="cd"><h2>Για <span id="cn"></span></h2><p style="text-align:center;margin-top:12px">Username <b id="cu"></b></p><p class="big" id="cv"></p><p>Είναι προσωρινός. Στείλ' τα μόνο σε αυτόν, να μπει αμέσως από το κινητό του. Εκεί κλειδώνει και βάζει δικό του κωδικό. Δεν θα ξαναφανεί.</p><div class="acts"><button class="pri" id="cc">Αντιγραφή</button><button id="ck">Κλείσιμο</button></div></dialog>
 <dialog id="ask"><h2 id="aq"></h2><p id="ap" style="margin-top:8px"></p><div class="acts"><button class="pri" id="ay">Ναι</button><button id="an">Άκυρο</button></div></dialog>
 <script>
 {
@@ -144,19 +164,19 @@ const RT=[['wage','Ημερομίσθιο'],['ot','Υπερωρία, την ώρ
 const API='https://script.google.com/macros/s/AKfycbwUvxaUWDisA249MY0jeYkTQFOMei0_Yq0uhjUG91BK9jOaT1yukbrsHMdqL3SkBDn9/exec';
 const DV=(function(){try{let v=localStorage.getItem('crew-device')||'';if(!/^[0-9a-f]{32}$/.test(v)){v=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(x){return x.toString(16).padStart(2,'0')}).join('');localStorage.setItem('crew-device',v)}return localStorage.getItem('crew-device')||''}catch(e){return ''}})();
 const IOS=!window.demoApi&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!navigator.standalone;
-let tok='',D=null,look='',tab='crew',hide=false,cur=null,busy=false;
+let tok='',D=null,look='',tab='crew',hide=false,cur=null,busy=false,PJ=null,bulk=null,imp=null,must=null;
 const mem={get:function(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set:function(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
 function send(action,data){return new Promise(function(ok,bad){
-  const done=function(t){const r=JSON.parse(t);if(r.err==='auth'){leave();bad('Μπες ξανά με τον κωδικό σου.')}else if(r.err)bad(r.other?{t:r.err}:r.err);else ok(r)};
+  const done=function(t){const r=JSON.parse(t);if(r.err==='auth'){leave();bad('Μπες ξανά με το username και τον κωδικό σου.')}else if(r.err)bad(r.must?{must:true,user:r.user}:r.other?{t:r.err}:r.err);else ok(r)};
   const fail=function(){bad('Δεν υπάρχει σύνδεση. Δοκίμασε ξανά.')};
   if(window.demoApi)window.demoApi(action,tok,data||{},DV).then(done,fail);
   else fetch(API,{method:'POST',body:JSON.stringify({a:action,t:tok,d:data||{},dev:DV})}).then(function(r){return r.text()}).then(done).catch(fail)})}
 async function run(btn,action,data,box){
   if(busy)return false;busy=true;const t=btn&&btn.textContent;if(btn){btn.disabled=true;if(btn.classList.contains('pri'))btn.textContent='Περίμενε…'}
-  say(box,'');try{D=await send(action,data);draw();return true}catch(e){say(box,typeof e==='string'?e:'Κάτι πήγε στραβά. Δοκίμασε ξανά.');return false}
+  say(box,'');try{D=await send(action,data);draw();return true}catch(e){if(e&&e.must){openPass(e.user,'');return false}say(box,typeof e==='string'?e:'Κάτι πήγε στραβά. Δοκίμασε ξανά.');return false}
   finally{busy=false;if(btn){btn.disabled=false;btn.textContent=t}}}
 function say(id,t){$(id).textContent=t;if(id==='hm')$(id).hidden=!t}
-function leave(){tok='';mem.set(K,'');D=null;look='';tab='crew';document.querySelectorAll('dialog[open]').forEach(function(d){d.close()});$('home').hidden=true;$('login').hidden=false}
+function leave(){tok='';mem.set(K,'');D=null;PJ=null;must=null;look='';tab='crew';document.querySelectorAll('dialog[open]').forEach(function(d){d.close()});$('home').hidden=true;$('login').hidden=false}
 async function enter(m){$('login').hidden=true;$('home').hidden=false;if(!D)$('view').innerHTML='<p class="card mut">Φορτώνει…</p>';const ok=await run(null,'month',{m:m},tok?'hm':'lm');if(!ok&&tok&&!D)$('view').innerHTML='<p class="card"><button data-a="again">Δοκίμασε ξανά</button></p>'}
 function add(E){return E.map(pay_).reduce(function(a,x){['h','oh','ot','we','of','t'].forEach(function(k){a[k]+=x[k]});return a},{h:0,oh:0,ot:0,we:0,of:0,t:0})}
 const money=function(x){return hide?'•••':eur(x)},days=function(E){return E.filter(function(e){return e.type==='work'}).length};
@@ -173,32 +193,39 @@ function calendar(E){
 function sums(E){const T=add(E);
   return '<div class="card"><div class="bar"><div><h2>Σύνολα μήνα</h2><p class="sm mut">'+cnt(days(E),'ημέρα','ημέρες')+' εργασίας, '+num(T.h)+' ώρες</p></div><button data-a="hide">'+(hide?'Δείξε ποσά':'Κρύψε ποσά')+'</button></div><div style="margin-top:10px">'+
   [['Υπερωρίες ('+num(T.oh)+'ω)',T.ot],['Σαββατοκύριακα',T.we],['Εκτός έδρας (καθαρό)',T.of]].map(function(x){return '<div class="kv"><span>'+x[0]+'</span><b>'+money(x[1])+'</b></div>'}).join('')+'</div><div class="tot"><span>Πέρα από τον μισθό</span><b>'+money(T.t)+'</b></div></div>'}
-function works(E){const J={};E.forEach(function(e){const h=pay_(e).h;if(h)J[e.pr||'Χωρίς έργο']=(J[e.pr||'Χωρίς έργο']||0)+h});const Q=Object.entries(J).sort(function(a,b){return b[1]-a[1]});
-  return Q.length?'<div class="card"><h2>Ώρες ανά έργο</h2><div style="margin-top:8px">'+Q.map(function(q){return '<div class="kv"><span>'+esc(q[0])+'</span><b>'+num(q[1])+' ώρες</b></div>'}).join('')+'</div></div>':''}
+function works(E,all){const J={};if(all)Object.keys(all).forEach(function(k){J[k]=0});E.forEach(function(e){const h=pay_(e).h;if(h)J[e.pr]=(J[e.pr]||0)+h});const Q=Object.entries(J).sort(function(a,b){return b[1]-a[1]||(all?all[b[0]]-all[a[0]]:0)});
+  return Q.length?'<div class="card"><h2>Ώρες ανά έργο</h2><div style="margin-top:8px">'+Q.map(function(q){return '<div class="kv"><span>'+esc(q[0]||'Χωρίς έργο')+(all?'<br><span class="sm mut">από την αρχή '+num(all[q[0]]||0)+'</span>':'')+'</span><b>'+num(q[1])+' ώρες</b></div>'}).join('')+'</div>'+(all?'<p class="sm mut">Δεξιά είναι οι ώρες αυτού του μήνα.</p>':'')+'</div>':''}
+function todayBtn(){const e=D.now,x=e&&pay_(e);return '<button id="today" data-a="today" class="'+(e?'done':'pri')+'">'+(e?'Σήμερα: '+(e.type==='work'?num(x.h)+' ώρες'+(e.pr?', '+esc(e.pr):''):N[e.type])+'<small>Πάτα για διόρθωση</small>':'Γράψε τη σημερινή μέρα<small>'+(D.last?'Με τις ώρες της προηγούμενης φοράς έτοιμες':'Ώρες, έργο και τι έκανες')+'</small>')+'</button>'}
+function projects(){if(!PJ)return '<p class="card mut">Φορτώνει…</p>';if(!PJ.length)return '<p class="card">Δεν υπάρχουν έργα ακόμα. Γράψ\' τα στο «Άτομα», κάτω κάτω.</p>';
+  return '<p class="sm mut" style="margin:14px 2px 0">Από την αρχή κάθε έργου. Πάτα ένα για να δεις ποιος και πότε.</p>'+PJ.map(function(g,i){const mx=g.people.length?g.people[0][1]:1;return '<details class="card"><summary><span><b>'+esc(g.name||'Χωρίς έργο')+'</b>'+(g.oh?'<br><span class="sm mut">'+num(g.oh)+' υπερωρία</span>':'')+'</span><b style="font-size:20px;white-space:nowrap">'+num(g.h+g.before)+' ώρες</b></summary>'+
+    (g.people.length?'<h3 style="margin:10px 0 4px">Ανά άτομο</h3>'+g.people.map(function(p){return '<div class="kv"><span>'+esc(p[0])+'</span><b>'+num(p[1])+'</b></div><div class="meter" style="width:'+Math.max(2,p[1]/mx*100)+'%"></div>'}).join('')+'<h3 style="margin:10px 0 4px">Ανά μήνα</h3>'+g.months.map(function(m){return '<div class="kv"><span>'+dt(m[0]).toLocaleDateString('el-GR',{month:'long',year:'numeric'})+'</span><b>'+num(m[1])+'</b></div>'}).join(''):'<p class="mut">Καμία ώρα ακόμα.</p>')+
+    (g.name?'<div class="pw" style="margin-top:12px"><label>Ώρες από πριν, εκτός εφαρμογής<input id="bh-'+i+'" inputmode="decimal" value="'+(g.before?esc(String(g.before).replace('.',',')):'')+'" placeholder="0"></label><button data-a="bh" data-i="'+i+'">Αποθήκευση</button></div>':'')+'</details>'}).join('')}
+async function loadPj(action,data,b){if(busy)return;busy=true;if(b)b.disabled=true;say('hm','');try{PJ=(await send(action,data||{})).stats;busy=false;if(tab==='proj'&&!look)draw()}catch(e){busy=false;if(b)b.disabled=false;say('hm',typeof e==='string'?e:'Δεν φόρτωσαν τα έργα.')}}
 function prices(r){return '<div class="card"><h2>Οι τιμές μου</h2><div style="margin-top:8px">'+RT.map(function(x){return '<div class="kv"><span>'+x[1]+'</span><b>'+money(r[x[0]])+'</b></div>'}).join('')+'</div><p class="sm mut" style="margin-top:8px">Τις ορίζει το αφεντικό. Στα εκτός έδρας της καθημερινής αφαιρείται το ημερομίσθιο.</p></div>'}
-function fields(p){return '<div class="two">'+RT.map(function(x){return '<label>'+x[1]+' (€)<input id="r-'+p.id+'-'+x[0]+'" inputmode="decimal" value="'+esc(String(p.r[x[0]]).replace('.',','))+'"></label>'}).join('')+'</div>'}
+function fields(p){return '<label style="margin-bottom:10px">Username<input id="u-'+p.id+'" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" value="'+esc(p.user||'')+'"'+(p.id==='new'?' placeholder="αν το αφήσεις κενό, βγαίνει από το όνομα"':'')+'></label><div class="two">'+RT.map(function(x){return '<label>'+x[1]+' (€)<input id="r-'+p.id+'-'+x[0]+'" inputmode="decimal" value="'+esc(String(p.r[x[0]]).replace('.',','))+'"></label>'}).join('')+'</div>'}
 const val=function(id,k){const t=$('r-'+id+'-'+k).value.trim().replace(',','.');return t===''?0:/^\d+(\.\d+)?$/.test(t)?Number(t):'x'};
 const setOn=function(){return !!(D&&D.boss&&tab==='set'&&!look&&$('pj'))};
-const card=function(id){const r={};RT.forEach(function(x){r[x[0]]=val(id,x[0])});return {id:id,name:$('n-'+id).value.trim(),r:r}};
-function dirty(){if(!setOn())return null;const P=D.people.map(function(p){return card(p.id)}).filter(function(x,i){const p=D.people[i];return x.name!==p.name||RT.some(function(q){return x.r[q[0]]!==p.r[q[0]]})}),j=$('pj').value.split('\n').map(function(x){return x.trim()}).filter(String),pc=j.join('\n')!==D.projects.join('\n');
+const card=function(id){const r={};RT.forEach(function(x){r[x[0]]=val(id,x[0])});return {id:id,name:$('n-'+id).value.trim(),user:$('u-'+id).value.trim(),r:r}};
+function dirty(){if(!setOn())return null;const P=D.people.map(function(p){return card(p.id)}).filter(function(x,i){const p=D.people[i];return x.name!==p.name||x.user!==p.user||RT.some(function(q){return x.r[q[0]]!==p.r[q[0]]})}),j=$('pj').value.split('\n').map(function(x){return x.trim()}).filter(String),pc=j.join('\n')!==D.projects.join('\n');
   return P.length||pc?{m:D.m,people:P,projects:pc?j:null}:null}
 const newOn=function(){return setOn()&&!!$('n-new').value.trim()};
 function bar(done){const on=setOn(),d=dirty();$('sbar').hidden=!on||!(d||done);if(!on)return;$('sall').hidden=!d;$('sbt').textContent=d?'Έχεις αλλαγές που δεν αποθηκεύτηκαν.':'Αποθηκεύτηκαν όλα.'}
 /* Κρατάει ό,τι γράφεται στο νέο άτομο όσο αποθηκεύονται τα υπόλοιπα. */
-function newVals(){return newOn()?['n-new'].concat(RT.map(function(x){return 'r-new-'+x[0]})).map(function(i){return [i,$(i).value]}):[]}
+function newVals(){return newOn()?['n-new','u-new'].concat(RT.map(function(x){return 'r-new-'+x[0]})).map(function(i){return [i,$(i).value]}):[]}
 async function flush(b){const d=dirty();if(!d)return true;const k=newVals(),ok=await run(b||null,'saveAll',d,'hm');if(ok){k.forEach(function(x){$(x[0]).value=x[1]});bar(true)}else scrollTo(0,0);return ok}
 function draw(){
   if(!D)return;const B=D.boss,P=B&&look?D.people.find(function(p){return p.id===look}):null;
   $('sub').textContent=B?(D.admin?'Διαχειριστής':'Αφεντικό'):'Ημερολόγιο εργασίας';$('ttl').textContent=B?(P?P.name:'Όλο το συνεργείο'):D.me.name;$('tabs').hidden=!B;
   document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===tab)});
   let h='';
-  if(!B)h=nav()+calendar(D.entries)+sums(D.entries)+works(D.entries)+prices(D.me.r);
-  else if(P){const E=D.entries.filter(function(e){return e.p===P.id});h='<p style="margin-top:14px"><button data-a="back">Πίσω σε όλους</button></p>'+nav()+calendar(E)+sums(E)+works(E)}
+  if(!B)h=todayBtn()+nav()+calendar(D.entries)+sums(D.entries)+works(D.entries,D.pt)+prices(D.me.r)+'<p style="margin-top:14px"><button data-a="im">Εισαγωγή από Excel</button></p>';
+  else if(P){const E=D.entries.filter(function(e){return e.p===P.id});h='<p style="margin-top:14px"><button data-a="back">Πίσω σε όλους</button></p>'+nav()+calendar(E)+sums(E)+works(E)+'<p style="margin-top:14px"><button data-a="im">Εισαγωγή από Excel</button></p>'}
+  else if(tab==='proj')h=projects();
   else if(tab==='crew'){const T=add(D.entries);
-    h=D.people.filter(function(p){return p.ask&&p.active}).map(function(p){return '<div class="card bar" data-id="'+p.id+'"><span><b>'+esc(p.name)+'</b><br><span class="sm">Άλλαξε κινητό και ζητάει νέο κωδικό.</span></span><button class="pri" data-a="nc">Νέος κωδικός</button></div>'}).join('')+nav()+'<div class="tot" style="margin-top:0"><span>Σύνολο για όλους</span><b>'+money(T.t)+'</b></div><div class="card" style="padding-block:4px">'+
-    (D.people.filter(function(p){return p.active||D.entries.some(function(e){return e.p===p.id})}).map(function(p){const E=D.entries.filter(function(e){return e.p===p.id}),t=add(E);return '<button class="row" data-p="'+p.id+'"><span><b>'+esc(p.name)+'</b><br><span class="sm mut">'+cnt(days(E),'ημέρα','ημέρες')+', '+num(t.h)+' ώρες, '+num(t.oh)+' υπερωρία</span></span><b class="a">'+money(t.t)+'</b></button>'}).join('')||'<p style="padding:12px 0">Δεν υπάρχει κανείς ακόμα. Πρόσθεσε τον πρώτο στο «Άτομα και τιμές».</p>')+'</div>'+works(D.entries)+
+    h=D.people.filter(function(p){return p.ask&&p.active}).map(function(p){return '<div class="card bar" data-id="'+p.id+'"><span><b>'+esc(p.name)+'</b><br><span class="sm">Άλλαξε κινητό και ζητάει νέο κωδικό.</span></span><button class="pri" data-a="nc">Νέος κωδικός</button></div>'}).join('')+'<button id="today" class="pri" data-a="bulk">Καταχώρηση σε πολλούς<small>Ίδια μέρα και ώρες, σε όσους τσεκάρεις</small></button>'+nav()+'<div class="tot" style="margin-top:0"><span>Σύνολο για όλους</span><b>'+money(T.t)+'</b></div><div class="card" style="padding-block:4px">'+
+    (D.people.filter(function(p){return p.active||D.entries.some(function(e){return e.p===p.id})}).map(function(p){const E=D.entries.filter(function(e){return e.p===p.id}),t=add(E);return '<button class="row" data-p="'+p.id+'"><span><b>'+esc(p.name)+'</b><br><span class="sm mut">'+cnt(days(E),'ημέρα','ημέρες')+', '+num(t.h)+' ώρες, '+num(t.oh)+' υπερωρία</span></span><b class="a">'+money(t.t)+'</b></button>'}).join('')||'<p style="padding:12px 0">Δεν υπάρχει κανείς ακόμα. Πρόσθεσε τον πρώτο στο «Άτομα».</p>')+'</div>'+works(D.entries)+
     '<div class="card"><h2>Στο Google Sheet</h2><p class="sm mut" style="margin-top:4px">Εκεί μαζεύονται όλα, με σύνολα κάθε μήνα.</p><div class="acts">'+(window.demoApi?'<button data-a="xls">Κατέβασε Excel</button>':'<a class="btn" target="_blank" rel="noopener" href="'+esc(D.url)+'">Άνοιγμα</a><a class="btn" target="_blank" rel="noopener" href="'+esc(D.xlsx)+'">Κατέβασε Excel</a>')+'</div></div>'}
-  else h=D.people.map(function(p){return '<div class="card" data-id="'+p.id+'"><label>Όνομα<input id="n-'+p.id+'" maxlength="40" value="'+esc(p.name)+'"></label><div style="height:10px"></div>'+fields(p)+'<p class="sm '+(p.active&&!p.ask?'mut':'red')+'" style="margin-top:10px">'+(!p.active?'Σταματημένος: δεν μπορεί να μπει.':p.ask?'Ζητάει νέο κωδικό, άλλαξε κινητό.':p.dev?'Κλειδωμένο στη συσκευή του.':'Δεν έχει μπει ακόμα με τον κωδικό του.')+'</p>'+'<div class="acts"><button data-a="nc">Νέος κωδικός</button>'+(p.active?'<button class="red" data-a="st">Σταμάτημα</button>':'')+'</div></div>'}).join('')+
+  else h=D.people.map(function(p){return '<div class="card" data-id="'+p.id+'"><label>Όνομα<input id="n-'+p.id+'" maxlength="40" value="'+esc(p.name)+'"></label><div style="height:10px"></div>'+fields(p)+'<p class="sm '+(p.active&&!p.ask?'mut':'red')+'" style="margin-top:10px">'+(!p.active?'Σταματημένος: δεν μπορεί να μπει.':p.ask?'Ζητάει νέο κωδικό, άλλαξε κινητό.':p.dev?(p.own?'Έχει δικό του κωδικό, κλειδωμένο στο κινητό του.':'Μπήκε, αλλά δεν έβαλε ακόμα δικό του κωδικό.'):'Δεν έχει μπει ακόμα με τον προσωρινό κωδικό.')+'</p>'+'<div class="acts"><button data-a="nc">Νέος κωδικός</button>'+(p.active?'<button class="red" data-a="st">Σταμάτημα</button>':'')+'</div></div>'}).join('')+
     '<div class="card" data-id="new"><h2>Νέο άτομο</h2><label style="margin-top:10px">Όνομα<input id="n-new" maxlength="40"></label><div style="height:10px"></div>'+fields({id:'new',r:{ot:'',off:'',sat:'',wage:''}})+'<div class="acts"><button class="pri" data-a="ap">Πρόσθεσε και βγάλε κωδικό</button></div></div>'+
     (D.admin?'':'<div class="card"><h2>Διαχειριστής</h2><p class="sm mut" style="margin-top:4px">'+(D.hasAdmin?'Υπάρχει διαχειριστής. Βλέπει και αλλάζει τα πάντα, και τα χρήματα όλων.':'Δεν υπάρχει διαχειριστής.')+' Τον κωδικό του τον βγάζει ή τον σταματάει μόνο όποιος έχει το Google Sheet, από το μενού «Υπερωρίες».</p></div>')+
     '<div class="card"><h2>Έργα</h2><label style="margin-top:10px">Ένα σε κάθε γραμμή<textarea id="pj" rows="5">'+esc(D.projects.join('\n'))+'</textarea></label><p class="sm mut" style="margin-top:6px">Ό,τι γραφτεί αλλιώς, με ελληνικά ή αγγλικά, γυρίζει στο όνομα που έχεις εδώ.</p></div><p class="sm mut" style="margin-top:14px">Οι νέες τιμές ισχύουν για όσες μέρες γραφτούν από εδώ και πέρα. Οι παλιές κρατάνε την τιμή τους.</p>';
@@ -207,7 +234,10 @@ function draw(){
 /* Δέχεται 0730, 730, 7, 7:30 και 7.30. Το ρολόι του κινητού κοβόταν σε μεγάλα γράμματα. */
 const hm=function(v){v=String(v).trim();const c=v.split(/[:.,]/),g=v.replace(/\D/g,'');let h,m;if(c.length===2){h=c[0];m=c[1]||'0'}else if(g.length<3){h=g;m='0'}else{h=g.slice(0,-2);m=g.slice(-2)}
   return /^\d{1,2}$/.test(h)&&/^\d{1,2}$/.test(m)&&Number(h)<24&&Number(m)<60?p2(Number(h))+':'+p2(Number(m)):''};
-function form(){const e={p:'',d:cur.d,type:cur.type,s:hm($('ds').value),e:hm($('de').value),off:$('dof').checked,pr:$('dps').value==='*'?$('dpr').value:$('dps').value,nt:$('dnt').value,r:cur.r};return e}
+const opts=function(){return '<option value="">Διάλεξε έργο</option>'+D.projects.map(function(p){return '<option value="'+esc(p)+'">'+esc(p)+'</option>'}).join('')+'<option value="*">Άλλο έργο</option><option value="-">Χωρίς έργο</option>'};
+const prOf=function(s,i){const v=$(s).value;return v==='*'?$(i).value.trim():v==='-'?'':v};
+const prBad=function(s,i){return $(s).value===''?'Διάλεξε έργο, ή «Χωρίς έργο».':$(s).value==='*'&&!$(i).value.trim()?'Γράψε το όνομα του έργου.':''};
+function form(){const e={p:'',d:cur.d,type:cur.type,s:hm($('ds').value),e:hm($('de').value),off:$('dof').checked,pr:prOf('dps','dpr'),prs:$('dps').value,nt:$('dnt').value,r:cur.r};return e}
 const dayData=function(){const e=form();if(D.boss){e.id=look;e.m=D.m}return e};
 function calc(){
   const ot=$('dps').value==='*',ht=ot?match_($('dpr').value.trim(),D.projects):'';$('ow').hidden=!ot;$('oh').textContent=ht&&ht!==$('dpr').value.trim()?'Υπάρχει ήδη. Θα γραφτεί ως «'+ht+'».':'';
@@ -219,25 +249,25 @@ function calc(){
   if(x.we)R.push([x.h>=8?'Σαββατοκύριακο ('+num(x.h)+'ω × '+eur(r.off)+')':'Σαββατοκύριακο, κάτω από 8ω',eur(x.we)]);
   if(e.off&&x.h){R.push(['Εκτός έδρας ('+num(x.h)+'ω × '+eur(r.off)+')',eur(x.h*r.off)]);if(!x.w)R.push(['Μείον ημερομίσθιο','−'+eur(r.wage)])}
   $('cl').innerHTML=R.map(function(q){return '<div class="kv sm"><span>'+q[0]+'</span><span>'+q[1]+'</span></div>'}).join('')+'<hr><div class="kv"><b>Σύνολο ημέρας</b><b>'+eur(x.t)+'</b></div>'}
-function fill(e){$('ds').value=e.s||'';$('de').value=e.e||'';$('dof').checked=!!e.off;const pk=!e.pr?'':D.projects.includes(e.pr)?e.pr:'*';$('dps').value=pk;$('dpr').value=pk==='*'?e.pr:'';$('dnt').value=e.nt||''}
+function fill(e,old){$('ds').value=e.s||'';$('de').value=e.e||'';$('dof').checked=!!e.off;const pk=e.prs!==undefined?e.prs:!e.pr?(old&&e.type==='work'?'-':''):D.projects.includes(e.pr)?e.pr:'*';$('dps').value=pk;$('dpr').value=pk==='*'?e.pr:'';$('dnt').value=e.nt||''}
 function openDay(d,draft){
   const B=D.boss,o=D.entries.find(function(e){return e.d===d&&(!B||e.p===look)}),pr=B?D.people.find(function(p){return p.id===look}):D.me;
   cur={d:d,type:draft?draft.type:o?o.type:'work',r:o&&o.type==='work'?o.r:pr.r};
-  $('dps').innerHTML='<option value="">Διάλεξε έργο</option>'+D.projects.map(function(p){return '<option value="'+esc(p)+'">'+esc(p)+'</option>'}).join('')+'<option value="*">Άλλο έργο</option>';fill(draft||o||{});
+  $('dps').innerHTML=opts();fill(draft||o||{},!draft&&!!o);
   $('dt').textContent=dt(d).toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'long'});
   $('by').textContent=o&&o.by&&(B||o.by!=='Ο ίδιος')?'Τελευταία αλλαγή: '+(o.by==='Ο ίδιος'?pr.name:o.by):'';
-  $('cp').hidden=!!o||!D.last;$('dd').hidden=!o;say('dm','');calc();if(!$('dlg').open)$('dlg').showModal()}
+  $('cp').hidden=!!o||!!draft||!D.last;$('dd').hidden=!o;say('dm','');calc();if(!$('dlg').open)$('dlg').showModal()}
 function ask(q,p){return new Promise(function(ok){$('aq').textContent=q;$('ap').textContent=p;$('ask').showModal();const end=function(v){$('ay').onclick=$('an').onclick=$('ask').onclose=null;if($('ask').open)$('ask').close();ok(v)};$('ay').onclick=function(){end(true)};$('an').onclick=function(){end(false)};$('ask').onclose=function(){end(false)}})}
-function reveal(){if(D&&D.code){$('cn').textContent=D.code.name;$('cv').textContent=D.code.code;$('cc').textContent='Αντιγραφή';$('cd').showModal()}}
+function reveal(){if(D&&D.code){$('cn').textContent=D.code.name;$('cu').textContent=D.code.user;$('cv').textContent=D.code.code;$('cc').textContent='Αντιγραφή';$('cd').showModal()}}
 async function signIn(asking){if(busy)return;
   if(IOS&&!asking&&!await ask('Το άνοιξες από το εικονίδιο;','Στο iPhone βάλ\' το πρώτα στην οθόνη Αφετηρίας, άνοιξέ το από εκεί και μετά γράψε τον κωδικό. Αν τον γράψεις εδώ, κλειδώνει στο Safari. Να συνεχίσω εδώ;'))return;
   busy=true;$('askb').hidden=true;$('go').disabled=true;$('go').textContent='Περίμενε…';say('lm','');let r=null;
-  try{r=await send('login',{code:$('code').value,ask:!!asking})}catch(x){say('lm',typeof x==='string'?x:x.t||'Δοκίμασε ξανά.');$('askb').hidden=!(x&&x.t)}
-  busy=false;$('go').disabled=false;$('go').textContent='Είσοδος';if(r&&r.asked){say('lm','Το ζήτησες. Θα σου δώσουν νέο κωδικό.');return}if(r){tok=r.token;mem.set(K,tok);$('code').value='';D=null;enter('')}}
+  try{r=await send('login',{user:$('user').value,code:$('code').value,ask:!!asking})}catch(x){say('lm',typeof x==='string'?x:x.t||'Δοκίμασε ξανά.');$('askb').hidden=!(x&&x.t)}
+  busy=false;$('go').disabled=false;$('go').textContent='Είσοδος';if(r&&r.asked){say('lm','Το ζήτησες. Θα σου δώσουν νέο κωδικό.');return}if(r){tok=r.token;mem.set(K,tok);const was=$('code').value;$('code').value='';D=null;if(r.must)openPass(r.user,was);else enter('')}}
 $('lf').onsubmit=function(e){e.preventDefault();signIn(false)};$('askb').onclick=function(){signIn(true)};
 $('out').onclick=async function(){if(await flush())leave()};
 $('sall').onclick=function(){flush($('sall'))};$('view').addEventListener('input',function(){bar()});
-$('tabs').onclick=async function(e){const t=e.target.dataset.t;if(t&&t!==tab&&await flush()){tab=t;look='';say('hm','');draw()}};
+$('tabs').onclick=async function(e){const t=e.target.dataset.t;if(t&&(t!==tab||look)&&await flush()){tab=t;look='';say('hm','');if(t==='proj')PJ=null;draw();if(t==='proj')loadPj('stats')}};
 $('view').onclick=async function(e){
   const b=e.target.closest('button');if(!b||!b.dataset)return;const a=b.dataset.a,c=b.closest('[data-id]'),id=c&&c.dataset.id;
   if(b.dataset.d)return openDay(b.dataset.d);
@@ -245,9 +275,13 @@ $('view').onclick=async function(e){
   if(a==='again')return enter('');if(a==='back'){look='';return draw()}if(a==='hide'){hide=!hide;return draw()}
   if(a==='xls')return window.demoXls(b,function(t){say('hm',t)});
   if(a==='prev'||a==='next'){const q=D.m.split('-').map(Number),n=new Date(q[0],q[1]-1+(a==='next'?1:-1),1);return run(b,'month',{m:n.getFullYear()+'-'+p2(n.getMonth()+1)},'hm')}
+  if(a==='today'){const m=D.today.slice(0,7);if(D.m!==m&&!await run(b,'month',{m:m},'hm'))return;const l=D.last;return openDay(D.today,D.now?null:{type:'work',s:l?l.s:'',e:l?l.e:'',off:l?l.off:false,pr:l?l.pr:'',nt:''})}
+  if(a==='bulk'){if(await run(b,'month',{m:D.today.slice(0,7)},'hm'))openBulk(D.today);return}
+  if(a==='im')return openImp();
+  if(a==='bh'){const g=PJ[Number(b.dataset.i)],v=$('bh-'+b.dataset.i).value.trim().replace(',','.');return loadPj('before',{name:g.name,h:v===''?0:/^\d+(\.\d+)?$/.test(v)?Number(v):'x'},b)}
   let ok=true;
   if(a==='ap'){const n=card('new'),k=newVals();n.m=D.m;ok=await flush()&&await run(null,'addPerson',n,'hm');if(ok)reveal();else k.forEach(function(x){$(x[0]).value=x[1]})}
-  if(a==='nc'&&await flush()&&await ask('Νέος κωδικός;','Ο παλιός σταματάει. Ο νέος κλειδώνει στην πρώτη συσκευή που θα τον βάλει.')){ok=await run(b,'newCode',{m:D.m,id:id},'hm');if(ok)reveal()}
+  if(a==='nc'&&await flush()&&await ask('Νέος κωδικός;','Βγαίνει προσωρινός και ο παλιός σταματάει. Κλειδώνει στην πρώτη συσκευή που θα μπει, και εκεί βάζει δικό του.')){ok=await run(b,'newCode',{m:D.m,id:id},'hm');if(ok)reveal()}
   if(a==='st'&&await flush()&&await ask('Να σταματήσει;','Δεν θα μπορεί να μπει. Οι ώρες του μένουν, και γυρίζει όποτε θες με νέο κωδικό.'))ok=await run(b,'stop',{m:D.m,id:id},'hm');
   if(!ok)scrollTo(0,0)};
 $('ty').onclick=function(e){const y=e.target.dataset.y;if(y){cur.type=y;calc()}};
@@ -256,12 +290,83 @@ $('df').oninput=calc;
 $('df').addEventListener('click',function(e){const k=e.target.dataset.now;if(k){const n=new Date();$(k).value=p2(n.getHours())+':'+p2(n.getMinutes());calc()}});
 $('cp').onclick=function(){fill(D.last);calc()};
 $('x').onclick=function(){$('dlg').close()};$('dlg').onclose=function(){cur=null};
-$('df').onsubmit=async function(e){e.preventDefault();if(await run($('sv'),D.boss?'saveDay':'save',dayData(),'dm'))$('dlg').close()};
+$('df').onsubmit=async function(e){e.preventDefault();const pb=cur.type==='work'?prBad('dps','dpr'):'';if(pb){say('dm',pb);return}if(await run($('sv'),D.boss?'saveDay':'save',dayData(),'dm'))$('dlg').close()};
 $('dd').onclick=async function(){if(await ask('Να διαγραφεί η μέρα;','Αυτό δεν αναιρείται.')&&await run($('dd'),D.boss?'delDay':'del',dayData(),'dm'))$('dlg').close()};
-$('cc').onclick=async function(){try{await navigator.clipboard.writeText($('cv').textContent);$('cc').textContent='Αντιγράφηκε'}catch(e){$('cc').textContent='Κράτα το πατημένο για αντιγραφή'}};
+$('cc').onclick=async function(){try{await navigator.clipboard.writeText('Username: '+$('cu').textContent+'\nΠροσωρινός κωδικός: '+$('cv').textContent+(window.demoApi?'':'\n'+location.origin+location.pathname));$('cc').textContent='Αντιγράφηκε'}catch(e){$('cc').textContent='Κράτα το πατημένο για αντιγραφή'}};
 $('ck').onclick=function(){$('cd').close()};
+document.addEventListener('click',function(e){const b=e.target.closest&&e.target.closest('button');if(!b)return;
+  if(b.dataset.eye){const L=b.dataset.eye.split(' ').map($),on=L[0].type==='password';L.forEach(function(x){x.type=on?'text':'password'});b.textContent=on?'Κρύψε':'Δείξε'}
+  if(b.dataset.help){$('hv').innerHTML=help();$('hd').showModal();$('hd').scrollTop=0}});
+$('hx').onclick=function(){$('hd').close()};
+/* ---------- Δικός του κωδικός ---------- */
+function openPass(user,old){must=user!==null?{user:user}:null;$('pt').textContent=must?'Βάλε δικό σου κωδικό':'Αλλαγή κωδικού';const b=D?D.boss:/^(admin|afentiko)$/.test(user||'');
+  $('pi').textContent=(must&&user?'Το username σου είναι «'+user+'». Από εδώ και πέρα μπαίνεις με αυτό και τον κωδικό που θα βάλεις τώρα. ':'')+'Τουλάχιστον '+(b?8:6)+' γράμματα ή αριθμοί.';
+  $('pon').textContent=must?'Ο κωδικός που σου έδωσαν':'Τωρινός κωδικός';$('pu').value=user||'';$('po').value=old;$('pol').hidden=!!old;$('pn').value=$('pn2').value='';$('px').textContent=must?'Έξοδος':'Άκυρο';say('pm','');
+  $('login').hidden=!!tok;$('home').hidden=!D;if(!$('pd').open)$('pd').showModal()}
+$('cpw').onclick=async function(){if(await flush())openPass(null,'')};
+$('pd').oncancel=function(e){if(must)e.preventDefault()};
+$('px').onclick=function(){$('pd').close();if(must)leave()};
+$('pf').onsubmit=async function(e){e.preventDefault();if(busy)return;if(!$('po').value){say('pm','Γράψε και τον τωρινό κωδικό.');return}if($('pn').value.trim()!==$('pn2').value.trim()){say('pm','Οι δύο νέοι κωδικοί δεν είναι ίδιοι.');return}
+  busy=true;$('ps').disabled=true;say('pm','');let r=null;try{r=await send('setPass',{old:$('po').value,pass:$('pn').value})}catch(x){say('pm',typeof x==='string'?x:'Δοκίμασε ξανά.');if(/τωρινός/.test(x))$('pol').hidden=false}
+  busy=false;$('ps').disabled=false;if(!r)return;tok=r.token;mem.set(K,tok);const first=!!must;must=null;$('po').value=$('pn').value=$('pn2').value='';$('pd').close();if(first)enter('');else say('hm','')};
+/* ---------- Ίδια μέρα σε πολλούς ---------- */
+const step=function(k,n){const a=dt(k);a.setDate(a.getDate()+n);return a.getFullYear()+'-'+p2(a.getMonth()+1)+'-'+p2(a.getDate())};
+function openBulk(d){const l=D.entries.filter(function(e){return e.type==='work'}).sort(function(a,b){return a.d<b.d?1:-1})[0];bulk={d:d,sel:{}};$('bps').innerHTML=opts();$('bs').value=l?l.s:'';$('be').value=l?l.e:'';$('bof').checked=false;$('bps').value=l&&D.projects.includes(l.pr)?l.pr:'';$('bpr').value='';$('bnt').value='';say('bm','');drawBulk();$('bd').showModal()}
+async function bulkDay(n){const k=step(bulk.d,n);if(k>D.today)return;if(D.m!==k.slice(0,7)&&!await run(null,'month',{m:k.slice(0,7)},'bm'))return;bulk.d=k;Object.keys(bulk.sel).forEach(function(id){if(had(id))delete bulk.sel[id]});drawBulk()}
+const had=function(id){return D.entries.find(function(e){return e.p===id&&e.d===bulk.d})};
+function drawBulk(){$('bdt').textContent=dt(bulk.d).toLocaleDateString('el-GR',{weekday:'short',day:'numeric',month:'long'});$('bn').disabled=bulk.d>=D.today;$('bow').hidden=$('bps').value!=='*';
+  $('bl').innerHTML=D.people.filter(function(p){return p.active}).map(function(p){const o=had(p.id),s=bulk.sel[p.id];return '<div class="br"><label class="ck"><input type="checkbox" data-b="'+p.id+'"'+(s?' checked':'')+'><span>'+esc(p.name)+(o?'<br><span class="sm red">Έχει ήδη γράψει: '+(o.type==='work'?esc(o.s)+' έως '+esc(o.e)+(o.pr?', '+esc(o.pr):''):N[o.type])+'</span>':'')+'</span></label>'+(s?'<div class="two"><label>Έναρξη<input data-bt="s" data-id="'+p.id+'" inputmode="numeric" maxlength="5" value="'+esc(s.s===null?$('bs').value:s.s)+'"></label><label>Λήξη<input data-bt="e" data-id="'+p.id+'" inputmode="numeric" maxlength="5" value="'+esc(s.e===null?$('be').value:s.e)+'"></label></div>':'')+'</div>'}).join('')||'<p class="mut">Δεν υπάρχουν άτομα.</p>';count()}
+function count(){const n=Object.keys(bulk.sel).length;$('bsv').textContent=n?'Αποθήκευση σε '+cnt(n,'άτομο','άτομα'):'Αποθήκευση'}
+$('bp').onclick=function(){bulkDay(-1)};$('bn').onclick=function(){bulkDay(1)};$('bx').onclick=function(){$('bd').close()};
+$('ball').onclick=function(){const P=D.people.filter(function(p){return p.active&&!had(p.id)}),all=P.every(function(p){return bulk.sel[p.id]});P.forEach(function(p){if(all)delete bulk.sel[p.id];else bulk.sel[p.id]=bulk.sel[p.id]||{s:null,e:null}});drawBulk()};
+$('bl').addEventListener('change',function(e){const id=e.target.dataset.b;if(id){if(e.target.checked)bulk.sel[id]={s:null,e:null};else delete bulk.sel[id];drawBulk()}});
+$('bl').addEventListener('input',function(e){const k=e.target.dataset.bt;if(k)bulk.sel[e.target.dataset.id][k]=e.target.value});
+$('bf').addEventListener('input',function(e){if(e.target.id==='bs'||e.target.id==='be')$('bl').querySelectorAll('[data-bt="'+(e.target.id==='bs'?'s':'e')+'"]').forEach(function(x){if(bulk.sel[x.dataset.id][x.dataset.bt]===null)x.value=e.target.value});$('bow').hidden=$('bps').value!=='*'});
+$('bf').onsubmit=async function(e){e.preventDefault();const ids=Object.keys(bulk.sel),pb=prBad('bps','bpr');if(!ids.length){say('bm','Τσέκαρε ποιοι ήταν.');return}if(pb){say('bm',pb);return}
+  const rows=ids.map(function(id){const s=bulk.sel[id];return {id:id,s:hm(s.s===null?$('bs').value:s.s),e:hm(s.e===null?$('be').value:s.e)}});if(rows.some(function(r){return !r.s||!r.e})){say('bm','Βάλε ώρα έναρξης και λήξης.');return}
+  const over=ids.filter(had);if(over.length&&!await ask('Να αλλάξουν;','Έχουν ήδη γράψει αυτή τη μέρα: '+over.map(function(id){return D.people.find(function(p){return p.id===id}).name}).join(', ')+'. Θα αντικατασταθεί με όσα έβαλες εδώ.'))return;
+  if(await run($('bsv'),'saveMany',{m:D.m,d:bulk.d,rows:rows,over:over,off:$('bof').checked,pr:prOf('bps','bpr'),nt:$('bnt').value},'bm'))$('bd').close();
+  else{/* Κάποιος μπορεί να έγραψε στο μεταξύ: φέρνει τα τωρινά και τον δείχνει με κόκκινο. */const msg=$('bm').textContent,kept=over.map(String);if(await run(null,'month',{m:bulk.d.slice(0,7)},'bm'))Object.keys(bulk.sel).forEach(function(id){if(had(id)&&!kept.includes(id))delete bulk.sel[id]});drawBulk();say('bm',msg)}};
+/* ---------- Εισαγωγή από το Excel του «Ημερολογίου Εργασίας» ---------- */
+async function unzip(buf){const v=new DataView(buf),u=new Uint8Array(buf);let i=buf.byteLength-22;while(i>=0&&v.getUint32(i,true)!==0x06054b50)i--;if(i<0)throw 'Το αρχείο δεν είναι Excel (.xlsx).';
+  let p=v.getUint32(i+16,true),total=0;const n=v.getUint16(i+10,true),out={},td=new TextDecoder();
+  for(let k=0;k<n&&v.getUint32(p,true)===0x02014b50;k++){const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),us=v.getUint32(p+24,true),a=v.getUint16(p+28,true),b=v.getUint16(p+30,true),c=v.getUint16(p+32,true),h=v.getUint32(p+42,true),name=td.decode(u.subarray(p+46,p+46+a));p+=46+a+b+c;
+    if(!/^xl\/(sharedStrings\.xml|worksheets\/[^\/]+\.xml)$/.test(name))continue;total+=us;if(total>3e7)throw 'Το αρχείο είναι πολύ μεγάλο.';
+    const s=h+30+v.getUint16(h+26,true)+v.getUint16(h+28,true),raw=u.subarray(s,s+cs);if(m===0)out[name]=td.decode(raw);else{if(!window.DecompressionStream)throw 'Ο browser του κινητού είναι παλιός για εισαγωγή. Κάν\' το από υπολογιστή.';out[name]=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}}
+  return out}
+async function readXlsx(file){if(file.size>8e6)throw 'Το αρχείο είναι πολύ μεγάλο.';const z=await unzip(await file.arrayBuffer()),X=function(s){return new DOMParser().parseFromString(s,'text/xml')},txt=function(n){return Array.from(n.getElementsByTagName('t')).filter(function(x){return x.parentNode.nodeName!=='rPh'}).map(function(x){return x.textContent}).join('')};
+  const S=z['xl/sharedStrings.xml']?Array.from(X(z['xl/sharedStrings.xml']).getElementsByTagName('si')).map(txt):[];
+  return Object.keys(z).filter(function(k){return /worksheets/.test(k)}).map(function(k){return Array.from(X(z[k]).getElementsByTagName('row')).map(function(r){const o=[];Array.from(r.getElementsByTagName('c')).forEach(function(c,i){const a=(c.getAttribute('r')||'').replace(/\d/g,''),n=a?a.split('').reduce(function(s,x){return s*26+x.charCodeAt(0)-64},0)-1:i,ty=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];o[n]=(ty==='s'?S[Number(v&&v.textContent)]:ty==='inlineStr'?txt(c):v?v.textContent:'')||''});return o})})}
+const HX={d:['Ημερομηνία','Date','Data'],t:['Τύπος','Type','Lloji'],s:['Ώρα έναρξης','Start','Fillimi'],e:['Ώρα λήξης','End','Mbarimi'],off:['Εκτός έδρας ώρες','Off-site hours','Orë jashtë selisë'],sum:['Σύνολο ημέρας (€)','Day total (€)','Totali i ditës (€)'],pr:['Έργο','Project','Projekti'],nt:['Περίληψη εργασίας','Work summary','Përmbledhja e punës']};
+function xDays(sheets){const out={};let found=false;sheets.forEach(function(R){let C=null;R.forEach(function(r){r=Array.from(r,function(x){return String(x||'').trim()});
+    if(HX.d.includes(r[0])&&r.some(function(x){return HX.s.includes(x)})){C={};found=true;Object.keys(HX).forEach(function(k){C[k]=r.findIndex(function(x){return HX[k].includes(x)})});return}
+    if(!C||!/^\d{4}-\d\d-\d\d$/.test(r[C.d]))return;const g=function(k){return C[k]<0?'':r[C[k]]||''},ty=g('t').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+    out[r[C.d]]={d:r[C.d],type:/^(ΑΔΕΙ|LEAVE|PUSHIM)/.test(ty)?'leave':/^(ΑΣΘ|SICK|SEM)/.test(ty)?'sick':/^(ΑΡΓ|HOLIDAY|FEST)/.test(ty)?'holiday':'work',s:hm(g('s')),e:hm(g('e')),off:g('off')!=='',pr:g('pr'),nt:g('nt'),sum:Number(g('sum').replace(',','.'))||0}})});
+  if(!found)throw 'Δεν μοιάζει με το Excel του «Ημερολογίου Εργασίας».';return Object.values(out).sort(function(a,b){return a.d<b.d?-1:1})}
+const START='2027-01';
+function openImp(){imp=null;$('imf').value='';$('imv').innerHTML='';$('ims').hidden=true;say('imm','');$('imd').showModal()}
+$('imx').onclick=function(){$('imd').close()};
+$('imf').onchange=async function(){const f=$('imf').files[0];if(!f)return;$('imv').innerHTML='<p class="mut" style="margin-top:12px">Διαβάζω…</p>';$('ims').hidden=true;say('imm','');
+  try{const days=xDays(await readXlsx(f)),r=await send('dates',{id:look});imp={days:days,have:r.dates,from:START,over:false};drawImp()}catch(x){imp=null;$('imv').innerHTML='';say('imm',typeof x==='string'?x:'Δεν διαβάστηκε το αρχείο.')}};
+function pickImp(){const me=D.boss?D.people.find(function(p){return p.id===look}):D.me,q=D.today.split('-').map(Number),op=new Date(q[0],q[1]-2,1),lim=D.boss?'':op.getFullYear()+'-'+p2(op.getMonth()+1),o={go:[],have:0,late:0,bad:0,old:0};
+  imp.days.filter(function(x){return x.d.slice(0,7)>=imp.from}).forEach(function(x){if(x.type==='work'&&(!x.s||!x.e||x.s===x.e))o.bad++;else if(x.type==='work'&&x.d>D.today)o.late++;else if(lim&&x.d.slice(0,7)<lim)o.old++;else{const h=imp.have.includes(x.d);if(h)o.have++;if(!h||imp.over)o.go.push(x)}});
+  o.xl=o.go.reduce(function(s,x){return s+x.sum},0);o.h=0;o.t=0;o.go.forEach(function(x){const p=pay_(Object.assign({},x,{r:me.r}));o.h+=p.h;o.t+=p.t});o.name=me.name;return o}
+function drawImp(){const o=pickImp(),M=[...new Set(imp.days.map(function(x){return x.d.slice(0,7)}).concat(START))].sort(),nm=function(m){return dt(m).toLocaleDateString('el-GR',{month:'long',year:'numeric'})},c=function(k){return o.go.filter(function(x){return x.type===k}).length},d=Math.abs(o.xl-o.t)>=.01;
+  $('imv').innerHTML='<label style="margin-top:14px">Από ποιον μήνα και μετά<select id="imo">'+M.map(function(m){return '<option value="'+m+'"'+(m===imp.from?' selected':'')+'>'+nm(m)+'</option>'}).join('')+'</select></label><div class="calc" style="margin-top:12px"><div class="kv"><span>Για</span><b>'+esc(o.name)+'</b></div><div class="kv"><span>Μέρες που θα περάσουν</span><b>'+o.go.length+'</b></div>'+[['work','Εργασίας'],['leave','Άδειας'],['sick','Ασθένειας'],['holiday','Αργίας']].filter(function(k){return c(k[0])}).map(function(k){return '<div class="kv sm mut"><span>'+k[1]+'</span><span>'+c(k[0])+'</span></div>'}).join('')+'<div class="kv"><span>Ώρες</span><b>'+num(o.h)+'</b></div><div class="kv"><span>Έξτρα στο Excel</span><b>'+eur(o.xl)+'</b></div><div class="kv"><span>Έξτρα με τις τιμές εδώ</span><b>'+eur(o.t)+'</b></div></div>'+
+    (o.go.length?d?'<p class="msg">Διαφορά '+eur(Math.abs(o.xl-o.t))+'. Οι τιμές εδώ δεν είναι ίδιες με του Excel. Θα γραφτούν με τις τιμές εδώ.</p>':'<p style="margin-top:8px">Τα ποσά βγαίνουν ίδια.</p>':'<p style="margin-top:8px">Δεν υπάρχει μέρα να περάσει από αυτόν τον μήνα και μετά.</p>')+
+    (o.have?'<label class="ck"><input type="checkbox" id="imr"'+(imp.over?' checked':'')+'>Άλλαξε και τις '+o.have+' που υπάρχουν ήδη</label>':'')+[[o.bad,'χωρίς ώρες'],[o.late,'που δεν ήρθαν ακόμα'],[o.old,'από κλειστούς μήνες, αυτές τις περνάει μόνο το αφεντικό']].filter(function(x){return x[0]}).map(function(x){return '<p class="sm mut">Δεν περνάνε '+x[0]+' '+x[1]+'.</p>'}).join('');
+  $('ims').hidden=!o.go.length;$('ims').textContent='Πέρασε '+cnt(o.go.length,'μέρα','μέρες')}
+$('imv').addEventListener('change',function(e){if(e.target.id==='imo')imp.from=e.target.value;if(e.target.id==='imr')imp.over=e.target.checked;drawImp()});
+$('ims').onclick=async function(){const o=pickImp();for(let i=0;i<o.go.length;i+=300){const L=o.go.slice(i,i+300);if(!await run($('ims'),'importDays',{id:look,m:L[L.length-1].d.slice(0,7),days:L.map(function(x){return {d:x.d,type:x.type,s:x.s,e:x.e,off:x.off,pr:x.pr,nt:x.nt}}),over:imp.over},'imm'))return}
+  $('imd').close();say('hm','')};
+/* ---------- Οδηγίες ---------- */
+function help(){const H=function(t,L,o){return '<h3>'+t+'</h3><'+(o||'ul')+'>'+L.map(function(x){return '<li>'+x+'</li>'}).join('')+'</'+(o||'ul')+'>'},B=D&&D.boss;let h='';
+  if(!D)h+=H('Πρώτη φορά',['<b>iPhone:</b> άνοιξε το λινκ στο Safari, πάτα κοινή χρήση και «Προσθήκη στην οθόνη Αφετηρίας». Μετά άνοιξέ το από το εικονίδιο.','<b>Android:</b> άνοιξέ το στο Chrome, τρεις τελείες, «Προσθήκη στην αρχική οθόνη».','Γράψε το username και τον προσωρινό κωδικό που σου έδωσαν.','Βάλε δικό σου κωδικό. Από εκεί και πέρα μπαίνεις με αυτόν.'],'ol')+H('Δεν μπορώ να μπω',['<b>Άλλαξα κινητό:</b> γράψε username και κωδικό και πάτα «Άλλαξα κινητό, ζητάω νέο κωδικό».','<b>Ξέχασα τον κωδικό:</b> ζήτα νέο προσωρινό από το αφεντικό.','<b>Πέντε λάθος φορές:</b> περίμενε 15 λεπτά.']);
+  else if(!B)h+=H('Γράφω τη μέρα μου',['Πάτα «Γράψε τη σημερινή μέρα». Έχει έτοιμες τις ώρες της προηγούμενης φοράς.','Άλλαξε ό,τι χρειάζεται. Την ώρα τη γράφεις με αριθμούς, για παράδειγμα 0730.','Διάλεξε έργο. Αν δεν είναι στη λίστα, πάτα «Άλλο έργο». Για μαγαζί, «Χωρίς έργο».','Αν ήσουν εκτός έδρας, τσέκαρέ το. Μετά «Αποθήκευση».'],'ol')+H('Άλλη μέρα, άδεια ή διόρθωση',['Πάτα τη μέρα στο ημερολόγιο. Πάνω διαλέγεις Εργασία, Άδεια, Ασθένεια ή Αργία.','Αλλάζεις τον τωρινό και τον προηγούμενο μήνα. Για παλιότερα μίλα με το αφεντικό.'])+H('Τι χρήματα περιμένω',['Τα βλέπεις στα «Σύνολα μήνα». Είναι όσα παίρνεις πέρα από τον μισθό.','Καθημερινή: πληρώνονται έξτρα οι ώρες πάνω από τις 8.','Σάββατο ή Κυριακή: κάτω από 8 ώρες σταθερό ποσό, από 8 και πάνω με την ώρα.','Εκτός έδρας καθημερινή: όλες οι ώρες με την ώρα, μείον το ημερομίσθιο.','Με το «Κρύψε ποσά» δεν τα βλέπει όποιος είναι δίπλα σου.'])+H('Κωδικός και κινητό',['Τον αλλάζεις κάτω, στο «Αλλαγή κωδικού».','Ο λογαριασμός ανοίγει μόνο στο κινητό σου. Μη σβήνεις τα δεδομένα του browser, γιατί θα φαίνεται σαν καινούριο.','Αν αλλάξεις κινητό, μπες από το νέο και πάτα «Άλλαξα κινητό».'])+H('Εισαγωγή από Excel',['Αν έχεις το «Ημερολόγιο Εργασίας», βγάλε Excel και πέρασέ το από εδώ. Σου δείχνει τι θα γραφτεί πριν το αποθηκεύσει.']);
+  else h+=H('Νέο άτομο',['«Άτομα», κάτω στο «Νέο άτομο»: όνομα, ημερομίσθιο και τιμές.','Βγαίνει username και προσωρινός κωδικός. Πάτα «Αντιγραφή» και στείλ\' τα μόνο σε αυτόν.','Μπαίνει από το κινητό του και βάζει δικό του κωδικό. Κανείς άλλος δεν τον βλέπει.'],'ol')+H('Μέρα σε πολλούς μαζί',['«Συνεργείο», «Καταχώρηση σε πολλούς». Βάλε ώρες και έργο και τσέκαρε ποιοι ήταν.','Αν κάποιος έφυγε νωρίτερα, άλλαξε μόνο τη δική του ώρα.','Όποιος έχει ήδη γράψει φαίνεται με κόκκινο και δεν αλλάζει, εκτός αν τον τσεκάρεις.'],'ol')+H('Τι πληρώνω',['Στο «Συνεργείο» βλέπεις το ποσό του καθενός για τον μήνα. Πάτα έναν για το ημερολόγιό του.','Πάτα μια μέρα για να τη δεις ή να τη διορθώσεις. Γράφεται ποιος την άλλαξε.','«Κατέβασε Excel» για όλους τους μήνες.'])+H('Έργα',['Στην καρτέλα «Έργα» βλέπεις τις ώρες από την αρχή, ανά άτομο και ανά μήνα.','Για έργο που έτρεχε από πριν, γράψε τις παλιές ώρες στο «Ώρες από πριν».','Τη λίστα των έργων τη γράφεις στο «Άτομα», κάτω κάτω.'])+H('Τιμές',['Νέα τιμή ισχύει για όσες μέρες γραφτούν μετά. Οι παλιές κρατάνε τη δική τους.'])+H('Κωδικοί και κινητά',['Αν κάποιος άλλαξε κινητό, το βλέπεις στο «Συνεργείο». Πάτα «Νέος κωδικός».','«Σταμάτημα» κλείνει τον λογαριασμό του, χωρίς να χαθούν οι ώρες του.',D.admin?'Εσύ μπαίνεις από κάθε συσκευή.':'Εσύ μπαίνεις από δύο συσκευές.','Αν ξεχάσεις τον δικό σου, βγάζεις νέο από το Google Sheet, μενού «Υπερωρίες».'])+H('Εισαγωγή από Excel',['Πάτα ένα άτομο και κάτω «Εισαγωγή από Excel». Δέχεται το Excel του «Ημερολογίου Εργασίας».']);
+  return h}
 window.uiState=function(){return {tok:tok,m:D?D.m:'',look:look,tab:tab,day:cur?form():null,set:setOn()?Array.from(document.querySelectorAll('#view input,#view textarea')).map(function(x){return [x.id,x.value]}):null}};
-window.uiStart=async function(s){s=s||{};tok=s.tok||mem.get(K);if(!tok){$('login').hidden=false;return}look=s.look||'';tab=s.tab||'crew';await enter(s.m||'');if(s.day&&D)openDay(s.day.d,s.day);if(s.set&&setOn()){s.set.forEach(function(x){if($(x[0]))$(x[0]).value=x[1]});bar()}};
+window.uiStart=async function(s){s=s||{};tok=s.tok||mem.get(K);if(!tok){$('login').hidden=false;return}look=s.look||'';tab=s.tab||'crew';await enter(s.m||'');if(tab==='proj'&&D&&D.boss)loadPj('stats');if(s.day&&D)openDay(s.day.d,s.day);if(s.set&&setOn()){s.set.forEach(function(x){if($(x[0]))$(x[0]).value=x[1]});bar()}};
 if(!window.demoApi)window.uiStart();
 }
 </script>
