@@ -79,7 +79,7 @@ dialog form{display:grid;gap:14px;margin-top:14px}
 <form id="df">
 <div class="two ty" id="ty"><button type="button" data-y="work">Εργασία</button><button type="button" data-y="leave">Άδεια</button><button type="button" data-y="sick">Ασθένεια</button><button type="button" data-y="holiday">Αργία</button></div>
 <div id="wk" style="display:grid;gap:14px">
-<div class="two"><div class="tm"><label>Έναρξη<input type="time" id="ds"></label><button type="button" data-now="ds">Τώρα</button></div><div class="tm"><label>Λήξη<input type="time" id="de"></label><button type="button" data-now="de">Τώρα</button></div></div>
+<div class="two"><div class="tm"><label>Έναρξη<input id="ds" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="0730"></label><button type="button" data-now="ds">Τώρα</button></div><div class="tm"><label>Λήξη<input id="de" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="1530"></label><button type="button" data-now="de">Τώρα</button></div></div>
 <button type="button" id="cp">Ίδια με την προηγούμενη μέρα</button>
 <label class="ck"><input type="checkbox" id="dof">Εκτός έδρας</label>
 <label>Έργο<select id="dps"></select></label>
@@ -204,7 +204,10 @@ function draw(){
     '<div class="card"><h2>Έργα</h2><label style="margin-top:10px">Ένα σε κάθε γραμμή<textarea id="pj" rows="5">'+esc(D.projects.join('\n'))+'</textarea></label><p class="sm mut" style="margin-top:6px">Ό,τι γραφτεί αλλιώς, με ελληνικά ή αγγλικά, γυρίζει στο όνομα που έχεις εδώ.</p></div><p class="sm mut" style="margin-top:14px">Οι νέες τιμές ισχύουν για όσες μέρες γραφτούν από εδώ και πέρα. Οι παλιές κρατάνε την τιμή τους.</p>';
   $('view').innerHTML=h;bar();
 }
-function form(){const e={p:'',d:cur.d,type:cur.type,s:$('ds').value,e:$('de').value,off:$('dof').checked,pr:$('dps').value==='*'?$('dpr').value:$('dps').value,nt:$('dnt').value,r:cur.r};return e}
+/* Δέχεται 0730, 730, 7, 7:30 και 7.30. Το ρολόι του κινητού κοβόταν σε μεγάλα γράμματα. */
+const hm=function(v){v=String(v).trim();const c=v.split(/[:.,]/),g=v.replace(/\D/g,'');let h,m;if(c.length===2){h=c[0];m=c[1]||'0'}else if(g.length<3){h=g;m='0'}else{h=g.slice(0,-2);m=g.slice(-2)}
+  return /^\d{1,2}$/.test(h)&&/^\d{1,2}$/.test(m)&&Number(h)<24&&Number(m)<60?p2(Number(h))+':'+p2(Number(m)):''};
+function form(){const e={p:'',d:cur.d,type:cur.type,s:hm($('ds').value),e:hm($('de').value),off:$('dof').checked,pr:$('dps').value==='*'?$('dpr').value:$('dps').value,nt:$('dnt').value,r:cur.r};return e}
 const dayData=function(){const e=form();if(D.boss){e.id=look;e.m=D.m}return e};
 function calc(){
   const ot=$('dps').value==='*',ht=ot?match_($('dpr').value.trim(),D.projects):'';$('ow').hidden=!ot;$('oh').textContent=ht&&ht!==$('dpr').value.trim()?'Υπάρχει ήδη. Θα γραφτεί ως «'+ht+'».':'';
@@ -249,6 +252,7 @@ $('view').onclick=async function(e){
   if(!ok)scrollTo(0,0)};
 $('ty').onclick=function(e){const y=e.target.dataset.y;if(y){cur.type=y;calc()}};
 $('df').oninput=calc;
+['ds','de'].forEach(function(i){$(i).onfocus=function(){$(i).select()};$(i).onblur=function(){const t=hm($(i).value);if(t)$(i).value=t}});
 $('df').addEventListener('click',function(e){const k=e.target.dataset.now;if(k){const n=new Date();$(k).value=p2(n.getHours())+':'+p2(n.getMinutes());calc()}});
 $('cp').onclick=function(){fill(D.last);calc()};
 $('x').onclick=function(){$('dlg').close()};$('dlg').onclose=function(){cur=null};
