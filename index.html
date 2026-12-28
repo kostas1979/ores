@@ -249,7 +249,7 @@ const step=function(k,n){const a=dt(k);a.setDate(a.getDate()+n);return a.getFull
 const dt=function(k){const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]||1)};
 const L={leave:'ΑΔΕΙΑ',sick:'ΑΣΘ.',holiday:'ΑΡΓΙΑ'},N={work:'Εργασία',leave:'Άδεια',sick:'Ασθένεια',holiday:'Αργία'};
 const RT=[['wage','Ημερομίσθιο'],['ot','Υπερωρία, την ώρα μετά τις 8ω'],['off','Εκτός έδρας ή Σ/Κ από 8ω, την ώρα'],['sat','Σάββατο ή Κυριακή κάτω από 8ω']];
-const API='https://script.google.com/macros/s/AKfycbwUvxaUWDisA249MY0jeYkTQFOMei0_Yq0uhjUG91BK9jOaT1yukbrsHMdqL3SkBDn9/exec';
+const API='https://script.google.com/macros/s/AKfycbwUvxaUWDisA249MY0jeYkTQFOMei0_Yq0uhjUG91BK9jOaT1yukbrsHMdqL3SkBDn9/exec',VER='v863d9455f84d';
 const DV=(function(){try{let v=localStorage.getItem('crew-device')||'';if(!/^[0-9a-f]{32}$/.test(v)){v=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(x){return x.toString(16).padStart(2,'0')}).join('');localStorage.setItem('crew-device',v)}return localStorage.getItem('crew-device')||''}catch(e){return ''}})();
 const IOS=!window.demoApi&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!navigator.standalone;
 /* Το Messenger και άλλα ανοίγουν το λινκ σε δικό τους παράθυρο. Αν μπει από εκεί, ο λογαριασμός κλειδώνει εκεί μέσα. */
@@ -522,7 +522,11 @@ let goT=(function(){try{return new URLSearchParams(location.search).get('go')||'
 async function goTo(g){if(!D||!g||document.querySelector('dialog[open]'))return;try{history.replaceState(null,'',location.pathname)}catch(e){}look='';if(team){team=false;if(!await run(null,'month',{m:''},'hm'))return}tab=g==='plan'?'plan':'crew';draw();scrollTo(0,0);if(g==='plan'){PL=null;plD=plDef();draw();return loadPlan(plD)}if(g==='today'&&!D.boss&&!D.now){const t=$('today');if(t)t.click()}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.go!==undefined&&D)run(null,'month',{m:''},'hm').then(function(){goTo(e.data.go)})});
 /* Όταν γυρίζει στην εφαρμογή μετά από ώρα, φέρνει τα τωρινά: η μέρα και το πρόγραμμα μπορεί να έχουν αλλάξει. */
-let seen=Date.now();
+let seen=Date.now(),newV='',verAt=0;
+/* Νέα έκδοση: ο browser κρατάει την παλιά σελίδα λίγη ώρα. Εδώ ρωτάει μόνη της και ανοίγει την καινούρια, ποτέ όμως πάνω σε κάτι μισογραμμένο. */
+function swapV(){if(!newV||mem.get('crew-ver')===newV)return;if(busy||document.querySelector('dialog[open]')||dirty()||newOn()||(!$('login').hidden&&$('code').value))return void setTimeout(swapV,15000);mem.set('crew-ver',newV);location.reload()}
+async function checkV(){if(!VER||Date.now()-verAt<60000)return;verAt=Date.now();try{const t=await(await fetch(location.pathname,{cache:'no-cache'})).text(),m=/VER='(\w+)'/.exec(t);if(m&&m[1]!==VER&&!newV){newV=m[1];swapV()}}catch(e){}}
+checkV();document.addEventListener('visibilitychange',function(){if(!document.hidden)checkV()});
 document.addEventListener('visibilitychange',async function(){if(document.hidden){seen=Date.now();return}if(!tok||!D||Date.now()-seen<120000||document.querySelector('dialog[open]')||dirty()||newOn()||tab==='proj')return;hide=true;const k=D.today,cur0=D.m===k.slice(0,7);if(await run(null,'month',{m:cur0?'':D.m},'hm')&&tab==='plan'&&!look){if(D.today!==k||plD===k)plD=plDef();loadPlan(plD)}});
 
 /* ---------- Πινέζα έργου: χάρτης OpenStreetMap, πατάς και μπαίνει ---------- */
